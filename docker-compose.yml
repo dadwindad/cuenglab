@@ -1,0 +1,28 @@
+version: '3.8'
+
+networks:
+  lab_network:
+    driver: bridge
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "3500:3000"
+    environment:
+      - NODE_ENV=production
+      - API_URL=http://backend:3001/cuenglab/api
+    networks:
+      - lab_network
+
+  backend:
+    build:
+      context: ./backend
+    # No ports exposed to host to prevent conflicts
+    environment:
+      - NODE_ENV=production
+    volumes:
+      - ./backend/data:/app/data
+    networks:
+      - lab_network
