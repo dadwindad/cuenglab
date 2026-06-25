@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { LayoutGrid, List, History } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
-import { cn } from '@/lib/utils';
+import { cn, formatDateTime } from '@/lib/utils';
 
 const ACTION_STYLE: Record<string, { dot: string; badge: string }> = {
   LOGIN:    { dot: 'bg-blue-500',    badge: 'bg-blue-100 text-blue-700' },
@@ -87,7 +87,7 @@ export default function LogsPage() {
                     const style = getActionStyle(l.action_type);
                     return (
                       <TableRow key={l.id} className="hover:bg-slate-50">
-                        <TableCell className="text-xs text-slate-500 whitespace-nowrap">{new Date(l.created_at).toLocaleString()}</TableCell>
+                        <TableCell className="text-xs text-slate-500 whitespace-nowrap">{formatDateTime(l.created_at)}</TableCell>
                         <TableCell className="font-medium">{l.user_name} <span className="text-slate-400 font-mono text-xs">({l.username})</span></TableCell>
                         <TableCell>
                           <span className={cn('px-2 py-0.5 rounded-md text-xs font-semibold', style.badge)}>{l.action_type}</span>
@@ -122,7 +122,7 @@ export default function LogsPage() {
                     <div className="bg-white border border-slate-100 rounded-xl p-3 shadow-sm">
                       <div className="flex justify-between items-start gap-2 mb-1">
                         <span className={cn('px-2 py-0.5 rounded-md text-xs font-semibold', style.badge)}>{l.action_type}</span>
-                        <span className="text-[10px] text-slate-400 whitespace-nowrap">{new Date(l.created_at).toLocaleString()}</span>
+                        <span className="text-[10px] text-slate-400 whitespace-nowrap">{formatDateTime(l.created_at)}</span>
                       </div>
                       <p className="text-sm font-semibold text-slate-800">{l.user_name}</p>
                       <p className="text-xs text-slate-500 mt-0.5">{l.description}</p>
@@ -154,7 +154,7 @@ export default function LogsPage() {
                   <div className="bg-white border border-slate-100 rounded-xl p-4 hover:border-slate-200 transition-colors shadow-sm">
                     <div className="flex justify-between items-start gap-2 mb-2">
                       <span className={cn('px-2 py-0.5 rounded-md text-xs font-semibold', style.badge)}>{l.action_type}</span>
-                      <span className="text-xs text-slate-400 whitespace-nowrap">{new Date(l.created_at).toLocaleString()}</span>
+                      <span className="text-xs text-slate-400 whitespace-nowrap">{formatDateTime(l.created_at)}</span>
                     </div>
                     <p className="text-sm font-semibold text-slate-800">{l.user_name}</p>
                     <p className="text-xs text-slate-500 mt-0.5">{l.description}</p>

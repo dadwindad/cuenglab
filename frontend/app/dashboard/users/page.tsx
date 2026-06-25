@@ -12,7 +12,7 @@ import Swal from 'sweetalert2';
 import { Trash2, Edit, LayoutGrid, List, Users, Plus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
-import { cn } from '@/lib/utils';
+import { cn, formatDateTime, formatDate } from '@/lib/utils';
 
 function Skeleton({ className }: { className?: string }) {
   return <div className={cn('animate-pulse bg-slate-200 rounded-xl', className)} />;
@@ -241,7 +241,7 @@ export default function UsersPage() {
                             {u.role}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-xs text-slate-500">{new Date(u.created_at).toLocaleString()}</TableCell>
+                        <TableCell className="text-xs text-slate-500">{formatDateTime(u.created_at)}</TableCell>
                         <TableCell className="text-right">
                           <Button variant="ghost" size="icon" className="text-indigo-500 hover:text-indigo-700 hover:bg-indigo-50 mr-1" onClick={() => handleEdit(u)}>
                             <Edit className="h-4 w-4" />
@@ -288,7 +288,7 @@ export default function UsersPage() {
 
                   <div className="bg-slate-50 p-2.5 rounded-lg">
                     <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wide">{t('users.table_created')}</p>
-                    <p className="text-xs text-slate-700 font-medium mt-0.5">{new Date(u.created_at).toLocaleDateString()}</p>
+                    <p className="text-xs text-slate-700 font-medium mt-0.5">{formatDate(u.created_at)}</p>
                   </div>
 
                   <div className="flex gap-2">

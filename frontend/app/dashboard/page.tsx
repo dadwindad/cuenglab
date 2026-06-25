@@ -7,7 +7,7 @@ import { Package, AlertTriangle, ArrowUpRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import Link from 'next/link';
-import { cn } from '@/lib/utils';
+import { cn, formatDateTime } from '@/lib/utils';
 
 function Skeleton({ className }: { className?: string }) {
   return <div className={cn('animate-pulse bg-slate-200 rounded-xl', className)} />;
@@ -153,7 +153,7 @@ export default function DashboardPage() {
                     <TableCell className="font-medium">{tx.material_name}</TableCell>
                     <TableCell className="text-slate-600">{tx.user_name}</TableCell>
                     <TableCell className="font-semibold">{tx.quantity}</TableCell>
-                    <TableCell className="text-xs text-slate-400">{new Date(tx.timestamp).toLocaleString()}</TableCell>
+                    <TableCell className="text-xs text-slate-400">{formatDateTime(tx.timestamp)}</TableCell>
                   </TableRow>
                 ))}
                 {data.recentWithdrawals.length === 0 && (
