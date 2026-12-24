@@ -10,7 +10,8 @@ if (!fs.existsSync(dataDir)) {
   fs.mkdirSync(dataDir, { recursive: true });
 }
 
-const db = new Database(dbPath);
+// next build imports this file from many workers at once; a shared file there fails with SQLITE_BUSY
+const db = new Database(process.env.NEXT_PHASE === 'phase-production-build' ? ':memory:' : dbPath);
 
 db.pragma('journal_mode = WAL');
 
