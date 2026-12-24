@@ -101,6 +101,13 @@ try {
   // Column might already exist
 }
 
+// is_loan marks a WITHDRAW that is meant to come back; only those can be returned
+try {
+  db.exec("ALTER TABLE transactions ADD COLUMN is_loan INTEGER DEFAULT 0");
+} catch (e) {
+  // Column might already exist
+}
+
 // Virtual lab: storage spots on an isometric floor grid. There is a single room.
 db.exec(`
   CREATE TABLE IF NOT EXISTS rooms (

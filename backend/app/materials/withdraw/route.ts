@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { material_id, quantity, project_id } = await request.json();
+    const { material_id, quantity, project_id, loan } = await request.json();
     
     if (!Number.isInteger(quantity) || quantity <= 0) {
       return NextResponse.json({ error: 'Invalid quantity' }, { status: 400 });
@@ -31,14 +31,14 @@ export async function POST(request: Request) {
       
       // Record transaction
       db.prepare(`
-        INSERT INTO transactions (material_id, project_id, user_id, type, quantity) 
-        VALUES (?, ?, ?, ?, ?)
-      `).run(material_id, project_id || null, session.id, 'WITHDRAW', quantity);
+        INSERT INTO transactions (material_id, project_id, user_id, type, quantity, is_loan) 
+        VALUES (?, ?, ?, ?, ?, ?)
+      `).run(material_id, project_id || null, session.id, 'WITHDRAW', quantity, loan === true ? 1 : 0);
 
       // Log activity
       const ip = request.headers.get('x-forwarded-for') || 'unknown';
       db.prepare('INSERT INTO activity_logs (user_id, action_type, description, ip_address) VALUES (?, ?, ?, ?)').run(
-        session.id, 'WITHDRAW_MATERIAL', `Withdrew ${quantity} of ${material.name}`, ip
+        session.id, 'WITHDRAW_MATERIAL', `${loan === true ? 'Borrowed' : 'Withdrew'} ${quantity} of ${material.name}`, ip
       );
     });
 

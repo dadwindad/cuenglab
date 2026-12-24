@@ -12,7 +12,7 @@ export async function GET() {
   // borrowed = what this user still holds (withdrawn minus returned)
   const materials = db.prepare(`
     SELECT m.id, m.name, m.unit, m.current_stock, m.min_stock, m.spot_id,
-      MAX(0, COALESCE(SUM(CASE t.type WHEN 'WITHDRAW' THEN t.quantity WHEN 'RETURN' THEN -t.quantity END), 0)) AS borrowed
+      MAX(0, COALESCE(SUM(CASE WHEN t.type = 'WITHDRAW' AND t.is_loan = 1 THEN t.quantity WHEN t.type = 'RETURN' THEN -t.quantity END), 0)) AS borrowed
     FROM materials m
     LEFT JOIN transactions t ON t.material_id = m.id AND t.user_id = ?
     GROUP BY m.id

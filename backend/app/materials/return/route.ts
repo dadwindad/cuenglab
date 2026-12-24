@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     }
 
     const { borrowed } = db.prepare(`
-      SELECT COALESCE(SUM(CASE type WHEN 'WITHDRAW' THEN quantity WHEN 'RETURN' THEN -quantity END), 0) AS borrowed
+      SELECT COALESCE(SUM(CASE WHEN type = 'WITHDRAW' AND is_loan = 1 THEN quantity WHEN type = 'RETURN' THEN -quantity END), 0) AS borrowed
       FROM transactions WHERE material_id = ? AND user_id = ?
     `).get(material_id, session.id) as { borrowed: number };
 

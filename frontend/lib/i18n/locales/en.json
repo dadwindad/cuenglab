@@ -220,8 +220,11 @@
         "msg_no_logs": "Clear audit history"
     },
     "lab": {
+        "legend_U": "Upper cabinet",
+        "legend_M": "Middle drawer",
+        "legend_L": "Lower cabinet",
         "title": "Virtual lab",
-        "edit": "Edit layout",
+        "edit": "Manage items",
         "done": "Done",
         "add_spot": "Add storage spot",
         "spot_name": "Storage spot name",
@@ -237,7 +240,8 @@
         "borrow": "Borrow",
         "return": "Return",
         "assign": "Store a material here",
-        "unassign": "Remove from this spot",
+        "unassign": "Move out",
+        "issue": "Withdraw",
         "confirm_delete": "Confirm delete?"
     }
 }
