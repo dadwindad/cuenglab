@@ -1,5 +1,8 @@
 {
     "common": {
+        "prev": "Previous",
+        "next": "Next",
+        "no_history": "No history yet",
         "login": "Login",
         "logout": "Logout",
         "cancel": "Cancel",
@@ -36,6 +39,7 @@
         "subtitle": "Sign in to manage laboratory resources",
         "username": "Username",
         "password": "Password",
+        "show_password": "Show password",
         "btn_login": "Sign In",
         "btn_logging_in": "Signing in...",
         "success_msg": "Welcome back!",
@@ -127,6 +131,8 @@
         "to": " thru "
     },
     "receive": {
+        "history_user": "Received by",
+        "history_title": "Receive History",
         "title": "Material Intake (In-flow)",
         "card_title": "Record Incoming Materials",
         "label_material": "Select Item",
@@ -148,6 +154,7 @@
         "balance": "Balance: ฿"
     },
     "withdraw": {
+        "history_title": "Withdrawal History",
         "title": "Material Usage (Withdrawal)",
         "card_title": "New Usage Request",
         "placeholder_material": "Scan barcode or search name...",
@@ -211,5 +218,26 @@
         "table_ip": "Network Node (IP)",
         "msg_fail_load": "Audit service unavailable",
         "msg_no_logs": "Clear audit history"
+    },
+    "lab": {
+        "title": "Virtual lab",
+        "edit": "Edit layout",
+        "done": "Done",
+        "add_spot": "Add storage spot",
+        "spot_name": "Storage spot name",
+        "delete_spot": "Delete spot",
+        "rename": "Rename",
+        "hint": "Drag a shelf to move it (or focus it and use arrow keys). Click to manage its contents.",
+        "no_spots": "No storage spots yet. An admin can use \"Edit layout\", then \"Add storage spot\".",
+        "items": "items",
+        "empty": "Nothing stored here yet",
+        "in_stock": "In stock",
+        "mine": "Borrowed by me",
+        "quantity": "Quantity",
+        "borrow": "Borrow",
+        "return": "Return",
+        "assign": "Store a material here",
+        "unassign": "Remove from this spot",
+        "confirm_delete": "Confirm delete?"
     }
 }

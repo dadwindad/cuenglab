@@ -100,4 +100,27 @@ try {
   // Column might already exist
 }
 
+// Virtual lab: storage spots on an isometric floor grid. There is a single room.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS rooms (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS storage_spots (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      room_id INTEGER NOT NULL REFERENCES rooms(id),
+      name TEXT NOT NULL,
+      x INTEGER NOT NULL DEFAULT 0,
+      y INTEGER NOT NULL DEFAULT 0
+  );
+`);
+
+db.exec("INSERT OR IGNORE INTO rooms (id, name) VALUES (1, 'Lab')");
+
+try {
+  db.exec("ALTER TABLE materials ADD COLUMN spot_id INTEGER");
+} catch (e) {
+  // Column might already exist
+}
+
 export default db;

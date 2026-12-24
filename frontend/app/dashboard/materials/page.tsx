@@ -8,12 +8,16 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Trash2, Edit, LayoutGrid, List, Package, Plus } from 'lucide-react';
+import { Trash2, Edit, LayoutGrid, List, Package, Plus, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Swal from 'sweetalert2';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { BarcodeScanner } from '@/components/BarcodeScanner';
+import { Pagination } from '@/components/Pagination';
+import { exportXlsx } from '@/lib/exportXlsx';
 import { cn } from '@/lib/utils';
+
+const PAGE_SIZE = 12; // divides evenly into 2, 3 and 4 card columns
 
 function Skeleton({ className }: { className?: string }) {
   return <div className={cn('animate-pulse bg-slate-200 rounded-xl', className)} />;
@@ -70,6 +74,7 @@ export default function MaterialsPage() {
   });
   const [viewMode, setViewMode] = useState<'table' | 'card'>('table');
   const [columns, setColumns] = useState(3);
+  const [page, setPage] = useState(1);
 
   useEffect(() => { fetchMaterials(); }, [search]);
 
@@ -83,6 +88,11 @@ export default function MaterialsPage() {
       setLoading(false);
     }
   };
+
+  // clamp so deleting the last row of the last page falls back a page
+  const totalPages = Math.max(1, Math.ceil(materials.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageItems = materials.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const handleEdit = (material: any) => {
     setFormData({
@@ -140,6 +150,18 @@ export default function MaterialsPage() {
       }
     }
   };
+
+  const handleExport = () =>
+    exportXlsx<any>('materials', materials, [
+      [t('materials.table_barcode'), m => m.barcode],
+      [t('materials.table_name'), m => m.name],
+      [t('materials.table_category'), m => m.category],
+      [t('materials.table_location'), m => m.location_note],
+      [t('materials.table_stock'), m => m.current_stock],
+      ['Unit', m => m.unit],
+      ['Min stock', m => m.min_stock],
+      [t('materials.table_status'), m => m.current_stock <= m.min_stock ? t('materials.status_low') : t('materials.status_in')],
+    ]).catch(() => toast.error(t('common.error')));
 
   const cardGridClass = cn(
     'grid gap-4 p-4',
@@ -210,10 +232,13 @@ export default function MaterialsPage() {
           <Input
             placeholder={t('materials.search_placeholder')}
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             className="max-w-xs"
           />
           <div className="flex items-center gap-3">
+            <Button variant="outline" size="sm" onClick={handleExport} disabled={loading || materials.length === 0}>
+              <Download className="w-3.5 h-3.5 mr-1.5" /> Export Excel
+            </Button>
             {viewMode === 'card' && (
               <Select value={columns.toString()} onValueChange={(v) => setColumns(parseInt(v || '3'))}>
                 <SelectTrigger className="w-24 h-9 text-xs">
@@ -262,7 +287,7 @@ export default function MaterialsPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {materials.map((m: any) => (
+                    {pageItems.map((m: any) => (
                       <TableRow key={m.id} className="hover:bg-slate-50">
                         <TableCell className="font-mono text-xs text-slate-500">{m.barcode}</TableCell>
                         <TableCell className="font-medium">{m.name}</TableCell>
@@ -304,7 +329,7 @@ export default function MaterialsPage() {
 
             {/* Cards — card mode always, table mode on mobile */}
             <div className={cardGridClass}>
-              {materials.map((m: any) => (
+              {pageItems.map((m: any) => (
                 <MaterialCard key={m.id} m={m} onEdit={handleEdit} onDelete={handleDelete} t={t} />
               ))}
               {materials.length === 0 && (
@@ -313,6 +338,10 @@ export default function MaterialsPage() {
                   <p className="text-sm">{t('materials.msg_no_materials')}</p>
                 </div>
               )}
+            </div>
+
+            <div className="p-4 border-t border-slate-100">
+              <Pagination page={currentPage} totalPages={totalPages} onPage={setPage} />
             </div>
           </>
         )}

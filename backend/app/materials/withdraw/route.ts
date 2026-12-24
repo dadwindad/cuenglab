@@ -11,6 +11,10 @@ export async function POST(request: Request) {
   try {
     const { material_id, quantity, project_id } = await request.json();
     
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      return NextResponse.json({ error: 'Invalid quantity' }, { status: 400 });
+    }
+
     const material = db.prepare('SELECT current_stock, name FROM materials WHERE id = ?').get(material_id) as any;
     
     if (!material) {

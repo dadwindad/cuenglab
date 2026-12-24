@@ -3,9 +3,11 @@
 import { useState, useEffect } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { LayoutGrid, List, History } from 'lucide-react';
+import { LayoutGrid, List, History, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { Pagination } from '@/components/Pagination';
+import { exportXlsx } from '@/lib/exportXlsx';
 import { cn, formatDateTime } from '@/lib/utils';
 
 const ACTION_STYLE: Record<string, { dot: string; badge: string }> = {
@@ -13,10 +15,13 @@ const ACTION_STYLE: Record<string, { dot: string; badge: string }> = {
   LOGOUT:   { dot: 'bg-slate-400',   badge: 'bg-slate-100 text-slate-600' },
   RECEIVE:  { dot: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-700' },
   WITHDRAW: { dot: 'bg-amber-500',   badge: 'bg-amber-100 text-amber-700' },
+  RETURN:   { dot: 'bg-sky-500',     badge: 'bg-sky-100 text-sky-700' },
   CREATE:   { dot: 'bg-indigo-500',  badge: 'bg-indigo-100 text-indigo-700' },
   UPDATE:   { dot: 'bg-purple-500',  badge: 'bg-purple-100 text-purple-700' },
   DELETE:   { dot: 'bg-red-500',     badge: 'bg-red-100 text-red-700' },
 };
+
+const PAGE_SIZE = 10;
 
 function getActionStyle(action: string) {
   return ACTION_STYLE[action?.toUpperCase()] || { dot: 'bg-slate-400', badge: 'bg-slate-100 text-slate-600' };
@@ -31,6 +36,7 @@ export default function LogsPage() {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'table' | 'timeline'>('table');
+  const [page, setPage] = useState(1);
 
   useEffect(() => { fetchLogs(); }, []);
 
@@ -45,13 +51,29 @@ export default function LogsPage() {
     }
   };
 
+  const totalPages = Math.max(1, Math.ceil(logs.length / PAGE_SIZE));
+  const pageItems = logs.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  const handleExport = () =>
+    exportXlsx<any>('logs', logs, [
+      [t('logs.table_time'), l => formatDateTime(l.created_at)],
+      [t('logs.table_user'), l => l.user_name],
+      ['Username', l => l.username],
+      [t('logs.table_action'), l => l.action_type],
+      [t('logs.table_desc'), l => l.description],
+      [t('logs.table_ip'), l => l.ip_address],
+    ]).catch(() => toast.error(t('common.error')));
+
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold text-slate-900">{t('logs.title')}</h1>
 
       <div className="bg-white rounded-xl border border-slate-200">
         {/* Toolbar */}
-        <div className="flex items-center justify-end p-4 border-b border-slate-100">
+        <div className="flex items-center justify-end gap-2 p-4 border-b border-slate-100">
+          <Button variant="outline" size="sm" onClick={handleExport} disabled={loading || logs.length === 0}>
+            <Download className="w-3.5 h-3.5 mr-1.5" /> Export Excel
+          </Button>
           <div className="flex bg-slate-100 rounded-lg p-0.5">
             <button onClick={() => setViewMode('table')} className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all', viewMode === 'table' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700')}>
               <List className="w-3.5 h-3.5" />
@@ -83,7 +105,7 @@ export default function LogsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {logs.map((l: any) => {
+                  {pageItems.map((l: any) => {
                     const style = getActionStyle(l.action_type);
                     return (
                       <TableRow key={l.id} className="hover:bg-slate-50">
@@ -114,7 +136,7 @@ export default function LogsPage() {
             {/* Mobile fallback: timeline on mobile when table mode */}
             <div className="md:hidden p-4 pl-8 relative">
               {logs.length > 0 && <div className="absolute left-[26px] top-4 bottom-4 w-0.5 bg-slate-200" />}
-              {logs.map((l: any) => {
+              {pageItems.map((l: any) => {
                 const style = getActionStyle(l.action_type);
                 return (
                   <div key={l.id} className="relative mb-4 last:mb-0">
@@ -146,7 +168,7 @@ export default function LogsPage() {
           /* Timeline view */
           <div className="p-4 pl-8 relative">
             {logs.length > 0 && <div className="absolute left-[26px] top-4 bottom-4 w-0.5 bg-slate-200" />}
-            {logs.map((l: any) => {
+            {pageItems.map((l: any) => {
               const style = getActionStyle(l.action_type);
               return (
                 <div key={l.id} className="relative mb-4 last:mb-0">
@@ -172,6 +194,12 @@ export default function LogsPage() {
                 <p className="text-sm">{t('logs.msg_no_logs')}</p>
               </div>
             )}
+          </div>
+        )}
+
+        {!loading && (
+          <div className="p-4 border-t border-slate-100">
+            <Pagination page={page} totalPages={totalPages} onPage={setPage} />
           </div>
         )}
       </div>
