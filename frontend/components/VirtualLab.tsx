@@ -23,6 +23,12 @@ export default function VirtualLab({ onStockChange }: { onStockChange: () => voi
   const [qty, setQty] = useState('1');
   const [busy, setBusy] = useState(false);
   const [hidden, setHidden] = useState<string[]>([]);
+  const [flash, setFlash] = useState<{ code: string } | null>(null); // cabinet being pointed out; a new object restarts the timer
+  useEffect(() => {
+    if (!flash) return;
+    const timer = setTimeout(() => setFlash(null), 3000);
+    return () => clearTimeout(timer);
+  }, [flash]);
 
   const load = async () => {
     try {
@@ -65,6 +71,13 @@ export default function VirtualLab({ onStockChange }: { onStockChange: () => voi
   const others = data.spots.filter(s => !UNITS.some(u => u.code === s.name.trim().toUpperCase()));
 
   const openSpot = (code: string) => { setOpenCode(code); setItemId(null); setQty('1'); };
+
+  const locate = (spotName: string | null) => {
+    const code = UNITS.find(u => u.code === spotName?.trim().toUpperCase())?.code;
+    if (!code) return void toast(t('lab.not_placed'));
+    setHidden(h => h.filter(k => k !== code[0]));
+    setFlash({ code });
+  };
 
   const assign = async (code: string, materialId: number) => {
     // a cabinet gets its spot the first time something is put in it
@@ -111,9 +124,11 @@ export default function VirtualLab({ onStockChange }: { onStockChange: () => voi
         <LabRoom
           onPick={openSpot}
           hidden={hidden}
+          flash={flash?.code}
           info={code => {
             const inside = inSpot(spotFor(code)?.id);
-            return { count: inside.length, low: inside.some(m => m.current_stock <= m.min_stock) };
+            const low = inside.filter(m => m.current_stock <= m.min_stock).length;
+            return { count: inside.length, low: low > 0, tip: `${code} · ${inside.length} ${t('lab.items')}${low ? ` · ${t('materials.status_low')} ${low}` : ''}` };
           }}
         />
       </div>
@@ -129,6 +144,7 @@ export default function VirtualLab({ onStockChange }: { onStockChange: () => voi
           busy={busy}
           items={data.materials.map(m => ({ id: m.id, name: m.name, code: data.spots.find(s => s.id === m.spot_id)?.name ?? null }))}
           onDrop={assign}
+          onLocate={locate}
           onClose={() => setBoxAt(null)}
         />
       )}

@@ -12,12 +12,12 @@ const codeAt = (x: number, y: number) => document.elementFromPoint(x, y)?.closes
 const clampTo = (n: number, max: number) => Math.max(0, Math.min(max, n));
 
 // anchor: the card that opened the window; it starts right below it, right edges aligned
-export default function ItemBox({ anchor, items, busy, onDrop, onClose }: { anchor: DOMRect; items: Item[]; busy: boolean; onDrop: (code: string, id: number) => void; onClose: () => void }) {
+export default function ItemBox({ anchor, items, busy, onDrop, onLocate, onClose }: { anchor: DOMRect; items: Item[]; busy: boolean; onDrop: (code: string, id: number) => void; onLocate: (code: string | null) => void; onClose: () => void }) {
   const { t } = useLanguage();
   const [search, setSearch] = useState('');
   const [pos, setPos] = useState(() => ({ x: Math.max(8, anchor.right - 320), y: clampTo(anchor.bottom + 8, window.innerHeight - 48) }));
   const [grab, setGrab] = useState<{ x: number; y: number } | null>(null);
-  const [drag, setDrag] = useState<{ id: number; name: string; x: number; y: number; code: string | null } | null>(null);
+  const [drag, setDrag] = useState<{ id: number; name: string; x: number; y: number; code: string | null; fromX: number; fromY: number } | null>(null);
 
   const shown = items.filter(i => i.name.toLowerCase().includes(search.trim().toLowerCase()));
 
@@ -43,17 +43,19 @@ export default function ItemBox({ anchor, items, busy, onDrop, onClose }: { anch
           <Input value={search} onChange={e => setSearch(e.target.value)} placeholder={t('materials.search_placeholder')} aria-label={t('materials.search_placeholder')} />
           <ul className="max-h-[45vh] space-y-1 overflow-y-auto">
             {shown.map(i => (
-              <li key={i.id}
+              <li key={i.id} tabIndex={0} onKeyDown={e => e.key === 'Enter' && onLocate(i.code)}
                 className="flex cursor-grab touch-none select-none items-center gap-2 rounded-lg border border-slate-200 p-2 text-sm hover:border-indigo-300 hover:bg-indigo-50"
                 onPointerDown={e => {
                   if (busy) return;
                   e.currentTarget.setPointerCapture(e.pointerId);
-                  setDrag({ id: i.id, name: i.name, x: e.clientX, y: e.clientY, code: null });
+                  setDrag({ id: i.id, name: i.name, x: e.clientX, y: e.clientY, code: null, fromX: e.clientX, fromY: e.clientY });
                 }}
                 onPointerMove={e => drag && setDrag({ ...drag, x: e.clientX, y: e.clientY, code: codeAt(e.clientX, e.clientY) })}
                 onPointerUp={e => {
                   const code = codeAt(e.clientX, e.clientY);
-                  if (drag && code && code !== i.code) onDrop(code, i.id);
+                  // a press that did not move asks "where is it?"
+                  if (drag && Math.hypot(e.clientX - drag.fromX, e.clientY - drag.fromY) < 5) onLocate(i.code);
+                  else if (drag && code && code !== i.code) onDrop(code, i.id);
                   setDrag(null);
                 }}
                 onPointerCancel={() => setDrag(null)}

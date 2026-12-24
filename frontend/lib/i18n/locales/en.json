@@ -220,6 +220,7 @@
         "msg_no_logs": "Clear audit history"
     },
     "lab": {
+        "not_placed": "Not in any cabinet yet",
         "legend_U": "Upper cabinet",
         "legend_M": "Middle drawer",
         "legend_L": "Lower cabinet",
